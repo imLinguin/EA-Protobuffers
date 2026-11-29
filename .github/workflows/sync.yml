@@ -11,25 +11,31 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libcairo2-dev \
-            pkg-config \
-            python3-dev \
-            libgirepository1.0-dev \
-            gobject-introspection
       - uses: actions/checkout@v6
+
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
           cache: 'pip'
-      - run: pip install -r downloader/requirements.txt
+          cache-dependency-path: downloader/requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r downloader/requirements.txt
+          python -m pip install --no-deps pbtk==2.0.1
+
+      - name: Verify PBTK installation
+        run: |
+          pbtk-from-binary --help
+          pbtk-jar-extract --help
+
       - name: Run downloader
         run: python .
         working-directory: downloader
+
       - name: Push new content
         run: |
           git config user.name "github-actions[bot]"
