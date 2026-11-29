@@ -19,7 +19,6 @@ jobs:
           sudo apt-get install -y \
             build-essential \
             pkg-config \
-            python3-dev \
             libcairo2-dev \
             libgirepository-2.0-dev \
             gobject-introspection \
@@ -52,6 +51,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add protos downloader/curr_version.txt
-          git commit -m "$(cat downloader/curr_version.txt)" && git push
-        continue-on-error: true
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "$(cat downloader/curr_version.txt)"
+          git push
