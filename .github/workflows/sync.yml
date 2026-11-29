@@ -31,7 +31,14 @@ jobs:
             libcairo2-dev \
             libgirepository-2.0-dev \
             gobject-introspection \
-            gir1.2-glib-2.0
+            gir1.2-glib-2.0 \
+            gir1.2-soup-3.0
+
+      - name: Verify native dependencies
+        run: |
+          pkg-config --modversion girepository-2.0
+          python -c "import gi; gi.require_version('Soup', '3.0'); from gi.repository import Soup; print(Soup)"
+          pbtk-from-binary --help
 
       - name: Install Python dependencies
         run: |
